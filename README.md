@@ -1,5 +1,5 @@
 # Machine Learning 2048 Solver
-**Authors:** Abe & James
+**Authors:** Abraham Meshesha & James Cross
 
 ## Dependencies
 - `Python 3`
