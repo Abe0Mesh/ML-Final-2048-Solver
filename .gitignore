@@ -1,1 +1,7 @@
 /ref 
+__pycache__/
+*.pyc
+.DS_Store
+train_model.py
+evaluate.py
+agents.py
