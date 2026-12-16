@@ -30,7 +30,7 @@ class ExpectimaxAgent:
         return self.eval_fn(game)
 
 
-    def choose_move(self, game, depth):
+    def choose_move(self, game):
         valid_moves = game.get_valid_moves()
         best_move = valid_moves[0]
         best_val = -9999999999
@@ -38,7 +38,7 @@ class ExpectimaxAgent:
         for move in valid_moves:
             new_board, gain = game.shift_board(move)
             next_game = Game2048(board=new_board, score=game.score + gain) # DFS search down possibly game paths
-            val = self.chance_node(next_game, depth - 1)
+            val = self.chance_node(next_game, self.depth - 1)
             if val > best_val:
                 best_val = val
                 best_move = move
@@ -79,10 +79,10 @@ class ExpectimaxAgent:
         for r, c in empty:
             game_2 = Game2048(board=game.board, score=game.score)
             game_2.board[r][c] = 2
-            expected += 0.9 * self._max_node(game_2, depth - 1)
+            expected += 0.9 * self.max_node(game_2, depth - 1)
 
             game_4 = Game2048(board=game.board, score=game.score)
             game_4.board[r][c] = 4
-            expected += 0.1 * self._max_node(game_4, depth - 1)
+            expected += 0.1 * self.max_node(game_4, depth - 1)
 
         return expected / len(empty)
