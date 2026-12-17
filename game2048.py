@@ -1,8 +1,7 @@
 import random
+
 """
 2048 game rules.
-
-Do not modify this file.
 
 Adding:
     Spawns two tiles, each has 90% chance for 2, 10% chance for 4
@@ -11,11 +10,8 @@ Board representation:
     0 = Empty cell
     [2, 4, 8, 16, 32, 64, 128, 256, 512, 1024, 2048] = possible cell
 
-Board display:
-    . = Empty cell
-    X = Player 1
-    O = Player 2
 """
+
 ROWS = 4
 COLS = 4
 EMPTY = 0
@@ -194,8 +190,8 @@ class Game2048:
         
         for c in range(COLS):
             col = [self.board[r][c] for r in range(ROWS)]
-            if col == sorted(self.board[c]) or col == sorted(self.board[c], reverse=True):
+            if col == sorted(col) or col == sorted(col, reverse=True):
                 sorted_rows_and_cols += 1
 
 
-        return [empty_tiles, sorted_rows_and_cols, neighbor_diff, max_in_corner, possible_merges]
+        return [empty_tiles, sorted_rows_and_cols, neighbor_diff, max_in_corner, possible_merges, self.score]

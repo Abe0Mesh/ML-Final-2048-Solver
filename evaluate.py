@@ -39,21 +39,38 @@ def run_agent(agent, name, num_games=100):
 
 
 def plot_result(results):
-    names = [r["name"] for r in results]
-    mean_scores = [r["mean_score"] for r in results]
+    names = []
+    mean_scores = []
+    for r in results:
+        names.append(r["name"])
+        mean_scores.append(r["mean_score"])
 
-    plt.bar(names, mean_scores, color=["gray", "blue", "green"])
+    colors = ["gray", "steelblue", "seagreen", "darkorange"]
+    plt.figure(figsize=(8, 4.5))
+    plt.bar(names, mean_scores, color=colors[:len(names)])
+
+    top = max(mean_scores)
+    for i in range(len(mean_scores)):
+        score = mean_scores[i]
+        plt.text(i, score + top * 0.02, f"{score:.0f}", ha="center")
+
     plt.ylabel("Mean Final Score")
-    plt.title("2048 Agent Comparison (100 games each)")
+    plt.title("2048 Agent Comparison (100 Games Each)")
+    plt.ylim(0, top * 1.15)
     plt.tight_layout()
-    plt.savefig("results/mean_score_comparison.png", dpi=200)
+    plt.savefig("results/mean_data_comparison", dpi=200)
     plt.close()
 
 if __name__ == "__main__":
-    model = train_model()
+
+    model_random = train_model(csv_path="data/games_50k_random.csv")
+    model_heuristic = train_model(csv_path="data/games_50k_heuristic.csv")
+
+
     results = [
-        run_agent(RandomAgent(), "Random Agent", num_games=100), # Random Agent
-        run_agent(ExpectimaxAgent(depth=2, max_chance_samples=2), "Heuristic Expectimax", num_games=100), # Expectimax w/ herustic
-        run_agent(ExpectimaxAgent(depth=2, model=model, max_chance_samples=2), "ML Expectimax (Random Forest)", num_games=100) # Expectimax w/ RF
+        run_agent(RandomAgent(), "Random", num_games=100),
+        run_agent(ExpectimaxAgent(depth=2), "Heuristic\nExpectimax", num_games=100),
+        run_agent(ExpectimaxAgent(depth=2, model=model_random, max_chance_samples=2), "ML Expectimax\n(Random Data)", num_games=100),
+        run_agent(ExpectimaxAgent(depth=2, model=model_heuristic, max_chance_samples=2), "ML Expectimax\n(Heuristic Data)", num_games=100),
     ]
     plot_result(results)

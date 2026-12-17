@@ -10,7 +10,7 @@ class RandomAgent:
         return random.choice(game.get_valid_moves())
 
 def heuristic_eval(game):
-    empty, ordering, diff, corner, merges = game.extract_data()
+    empty, ordering, diff, corner, merges, cur_score = game.extract_data()
     # weights (200, 150, 500, 100)
     return (empty * 250) + (ordering * 150)  + (corner * 500) + (merges * 100) - diff    
 

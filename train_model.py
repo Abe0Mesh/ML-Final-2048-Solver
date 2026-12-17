@@ -4,16 +4,19 @@ from sklearn.model_selection import train_test_split
 from sklearn.ensemble import RandomForestRegressor
 from sklearn.metrics import mean_squared_error, mean_absolute_error, r2_score
 from game2048 import Game2048 
-from agents import RandomAgent
+from agents import RandomAgent, ExpectimaxAgent
 
-FEATURE_COLS = ["empty_tiles", "sorted_rows_and_cols", "neighbor_diff", "max_in_corner", "possible_merges"]
+FEATURE_COLS = ["empty_tiles", "sorted_rows_and_cols", "neighbor_diff", "max_in_corner", "possible_merges", "current_score"]
 
 
 
-def make_dataset(target_rows=50000, csv_path="data/games_50k.csv"):
+def make_dataset(target_rows=50000, csv_path="data/games_50k_heuristic.csv", heuristic_agent=True):
     rows = []
     games_played = 0
-    agent = RandomAgent()
+    if heuristic_agent:
+        agent = ExpectimaxAgent()
+    else:
+        agent = RandomAgent()
 
     while len(rows) < target_rows:
         game = Game2048()
@@ -34,13 +37,13 @@ def make_dataset(target_rows=50000, csv_path="data/games_50k.csv"):
 
 
 
-def train_model(csv_path="data/games_50k.csv"):
+def train_model(csv_path="data/games_50k_heuristic.csv"):
     df = pd.read_csv(csv_path)
     X = df[FEATURE_COLS].values
     y = df["final_score"]
 
     X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.25, random_state=30)
-    model = RandomForestRegressor(n_estimators=15, max_depth=8, random_state=30, n_jobs=1)
+    model = RandomForestRegressor(n_estimators=50, max_depth=12, random_state=30, n_jobs=1, max_features=2)
     model.fit(X_train, y_train)
 
     pred = model.predict(X_test)
@@ -50,5 +53,7 @@ def train_model(csv_path="data/games_50k.csv"):
     return model
 
 if __name__ == "__main__":
-    make_dataset()
-    train_model()
+    make_dataset(csv_path="data/games_50k_heuristic.csv", heuristic_agent=True)
+    make_dataset(csv_path="data/games_50k_random.csv", heuristic_agent=False)
+    print("Training using Expectimax heuristic")
+    train_model(csv_path="data/games_50k_heuristic.csv") 
